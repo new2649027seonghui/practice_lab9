@@ -6,10 +6,15 @@ namespace LeeSeonghui2649027
 {
     class bookPtr
     {
-        book* bookPtr1{ nullptr };  //객체 선언
+        book* bookPtr1{nullptr};  //객체 선언
     public: //생성자
-        bookPtr(const book& b = book {"title", 1, 10000}) : bookPtr { new book {b} } { std::cout << "constructor\n";}         
-
+        bookPtr(const book& b = book {"title", 1, 10000}) : bookPtr1 { new book {b} } {}         
+//원래 생성자 형태는 bookPtr() : 멤버 변수 초기화 리스트 {몸체}
+//여기서는 book 형 변수 b를 매개변수로 가짐. book형 역시 클래스이기 때문에 멤버변수를 3개나 가지므로 
+// 초기화할 때도 3개나 {"title", 1, 10000} 들어감. 
+//여기에 추가로 const &가 붙어서 복잡해보이는 것
+//두번째로 
+        ~bookPtr() { delete bookPtr1; }
         bookPtr (const bookPtr& copy)
         {
             bookPtr1 = copy.bookPtr1 ? new book{*copy.bookPtr1} : nullptr;
@@ -26,15 +31,15 @@ namespace LeeSeonghui2649027
         
         bookPtr(bookPtr&& move) noexcept
         {
-            bookPtr1=move.bookPtr;
-            move.bookPtr=nullptr; 
+            bookPtr1=move.bookPtr1;
+            move.bookPtr1=nullptr; 
         }//이동생성자
 
         bookPtr& operator=(bookPtr&& move) noexcept
         {
             if (this != &move)
             {
-                delete bookPtr; 
+                delete bookPtr1; 
                 bookPtr1=move.bookPtr1; 
                 move.bookPtr1= nullptr; // 이부분이 없음 
             }
@@ -48,10 +53,7 @@ namespace LeeSeonghui2649027
             }
             else { std::cout << "no data (nullptr)\n"; }
         }
-        ~bookPtr()//소멸자 
-        {
-            delete bookPtr1;
-        }
+        
     };
 }
 // 1의 본인이름학번의 네임스페이스 안에 

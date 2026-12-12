@@ -2,7 +2,7 @@
 #include <iostream>
 #include <string>
 
-namespace Leeseonghui2649027 
+namespace LeeSeonghui2649027 
 {
     class book
     {

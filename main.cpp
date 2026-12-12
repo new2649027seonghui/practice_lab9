@@ -1,7 +1,7 @@
 // [실습9]
 // 4. main.cpp: 테스트
 #include "bookPtr.h"
-#include <utility>
+// #include <utility>
 #include <memory>
 // 원하는 값으로 클래스1Ptr형 객체1 생성,
 //  출력
@@ -9,24 +9,23 @@ int main ()
 {
     using namespace LeeSeonghui2649027; 
     
-    bookPtr b1{1, 10000, "vovo"};
-    std::cout<< "b1: "<< *b1 << std::endl; 
+    bookPtr b1;
+    
 // 클래스1Ptr형 객체1 값으로 
-// 클래스1Ptr형 객체2 생성, 출력 
-    bookPtr b2 = b1; //bookPtr b2{b1}; 동일?
-    std::cout<< "b2: "<<*b2 <<std::endl; 
-
-// 클래스1Ptr형 객체2를 이동시켜 
-// 클래스1Ptr형 객체3 생성, 
+// 클래스1Ptr형 객체2 생성, 출력 == 복사를 이용해라=복사본을 만듦=의미론적 복사
+    bookPtr b2 {b1};//생성이니까 {}쓰는게 맞을 것 같음.  //bookPtr b2{b1}; 동일? 예.
+    
+// 클래스1Ptr형 객체2를 이동시켜 //소유권을 b2에서 b3으로 이전하고 b3을 처음으로 만들어라
+// 클래스1Ptr형 객체3 생성, == 이동을 이용해라=소유권을 이전=의미론적 이동 
 // 객체2와 객체3 출력
-    bookPtr b3{ std::move(b2)};  
-    std::cout<< "b2: "<<*b2 <<" b3: "<< *b3<<std::endl; 
+    bookPtr b3{ std::move(b2)};  //처음 만들어지는거니까 데이터형 필요
+  
 // 클래스1Ptr형 객체2에 
 // 클래스1Ptr형 객체3을 이동시켜 할당
-    bookPtr b2{std::move(b3)};
+    b2 = std::move(b3); //1. b2는 원래 있는 거니까 데이터형 앞에 쓰면 안됨. 2.할당이니까 = 이용 
 
 // 클래스1Ptr형 객체3에 객체2를 복사할당
-    bookPtr b3{b2}; 
+    b3 = b2; 
 
 
 // 클래스1Ptr형을 가리키는 unique_ptr 객체1을
@@ -35,53 +34,52 @@ int main ()
 // 클래스1Ptr형을 가리키는 unique_ptr 객체2를
 //  선언하면서 원하는 값으로 초기화 (m
 // ake_unique 사용)
-    auto& <make_unique>up2{2, 20000, "gogo"}; 
+    auto up2{ std::make_unique<bookPtr> (book {"didi", 2, 20000}) }; 
 // unique_ptr 객체1에 unique_ptr 객체2를 이동
 // , unique_ptr 객체1이 가리키는 값을 출력
-    up1{std::move(up1)};
-    std::cout << *up1;
-
+    up1 = std::move(up2);
+    up1->print(); //std::cout << *up1;
+// up1이 가리키는 bookPtr형 객체의 멤버변수인 print함수를 호츌하면 up1이 가리키는 값이 bookPtr인것도 맞고 최종출력되는게 book의 값이 것도 맞음. 
 
 // 클래스1Ptr형을 가리키는 shared_ptr 객체1을 
 // 선언하면서, 원하는 값으로 초기화
-    auto& (std::make_shared<bookPtr>)sp1;
-    std::cin >> sp1; 
+    auto sp1{std::make_shared<bookPtr>(book{"goio", 3, 30000})};
+    
 // 클래스1Ptr형을 가리키는 shared_ptr 객체2를
 //  선언하면서 shared_ptr 객체1로 초기화
-    std::shared_ptr sp2{sp1};
+    std::shared_ptr<bookPtr> sp2{sp1};
 // shared_ptr 객체1에서 use_count 멤버함수
 //  호출한 값을 출력
-    std::cout << sp1.use_count(); 
+    std::cout << sp1.use_count()<<std::endl;
 // shared_ptr 객체2에서 use_count 멤버함수 
 // 호출한 값을 출력
-    std::cout<< sp2.use_count();
+    std::cout<< sp2.use_count() << std::endl;
 // 클래스1Ptr형을 가리키는 weak_ptr 
 // 객체1을 선언하면서 shared_ptr 객체1로 
 // 초기화
     std::weak_ptr<bookPtr> wp1{sp1};
 // shared_ptr 객체1에서 use_count 멤버함수
 //  호출한 값을 출력
-    std::cout << "The count is " << sp1.use_count();
+    std::cout << "The count is " << sp1.use_count()<<std::endl;
 // shared_ptr 객체2에서 use_count 멤버함수 
 // 호출한 값을 출력
-    std::cout << "The count is " << sp2.use_count();
+    std::cout << "The count is " << sp2.use_count()<<std::endl;
 // shared_ptr 객체1에서 reset 
 // 멤버함수를 호출한 후
     sp1.reset();
 // shared_ptr 객체1에서 use_count 
 // 멤버함수 호출한 값을 출력
-    std::cout << sp1.use_count(); 
+    std::cout << sp1.use_count()<<sp2.use_count()<<std::endl; 
 // shared_ptr 객체2에서 use_count 
 // 멤버함수 호출한 값을 출력
-    std::cout<<sp2.use_count();
+    
 // weak_ptr 객체1에서 expired 멤버함수를 
 // 호출하여 expired가 아니면 (메모리가 있으면)
-    wp1.expired(); 
-    if (wp1!=nullptr)
+     
+    if (!wp1.expired()) //wp1!=nullptr
     {
-        sp1{wp1.lock()};
-        std::cout<< sp1.use_count();
-        std::cout<< sp2.use_count();
+        sp1= wp1.lock();
+        std::cout<< sp1.use_count()<< sp2.use_count()<<std::endl;
     }
     return 0;
 
